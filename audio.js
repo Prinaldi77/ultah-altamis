@@ -175,9 +175,21 @@
   let loopTimer = null;
   let isPlaying = false;
   let muted = false;
+  let unlockedOnce = false;
 
-  // Generate a warm stereo room impulse response for natural piano resonance
-  function createWarmRoomImpulse(audioCtx, durationSec = 2.2) {
+  // Allow Web Audio to play even with iPhone silent switch on (iOS 17+)
+  function setPlaybackAudioSession() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {
+      // Ignore on browsers without audioSession API
+    }
+  }
+
+  // Generate a warm stereo room impulse response (1.1s for snappy mobile init)
+  function createWarmRoomImpulse(audioCtx, durationSec = 1.1) {
     const rate = audioCtx.sampleRate;
     const len = Math.floor(rate * durationSec);
     const impulse = audioCtx.createBuffer(2, len, rate);
@@ -209,41 +221,43 @@
   }
 
   function ensureContext() {
+    setPlaybackAudioSession();
+
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
 
-      // Gentle master compressor keeps chords + melody lush without clipping
+      // Master compressor tuned so piano is clear & audible on phone speakers
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16;
-      comp.knee.value = 18;
-      comp.ratio.value = 3;
-      comp.attack.value = 0.01;
-      comp.release.value = 0.22;
+      comp.threshold.value = -10;
+      comp.knee.value = 14;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.18;
       comp.connect(ctx.destination);
 
       masterGain = ctx.createGain();
-      masterGain.gain.value = muted ? 0 : 0.92;
+      masterGain.gain.value = muted ? 0 : 1.0;
       masterGain.connect(comp);
 
-      // Dry path (warm direct piano)
+      // Dry path (warm direct piano boosted for phone speakers)
       musicDry = ctx.createGain();
-      musicDry.gain.value = 0.42;
+      musicDry.gain.value = 0.88;
       musicDry.connect(masterGain);
 
-      // Wet path (stereo warm-room reverb ~30%)
+      // Wet path (stereo warm-room reverb)
       const reverb = ctx.createConvolver();
-      reverb.buffer = createWarmRoomImpulse(ctx, 2.2);
+      reverb.buffer = createWarmRoomImpulse(ctx, 1.1);
       musicWet = ctx.createGain();
-      musicWet.gain.value = 0.16;
+      musicWet.gain.value = 0.28;
       reverb.connect(musicWet);
       musicWet.connect(masterGain);
 
       // Music bus feeding both dry & reverb
       const busFilter = ctx.createBiquadFilter();
       busFilter.type = "lowpass";
-      busFilter.frequency.value = 3100;
+      busFilter.frequency.value = 3400;
       busFilter.Q.value = 0.5;
       busFilter.connect(musicDry);
       busFilter.connect(reverb);
@@ -252,14 +266,44 @@
       hammerBuffer = createHammerBuffer(ctx);
 
       sfxGain = ctx.createGain();
-      sfxGain.gain.value = 0.42;
+      sfxGain.gain.value = 0.62;
       sfxGain.connect(masterGain);
     }
 
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
-    }
     return ctx;
+  }
+
+  // Synchronous unlock inside a user gesture (required by iOS Safari & mobile WebViews)
+  function unlock() {
+    const audioCtx = ensureContext();
+    if (!audioCtx) return Promise.resolve(false);
+
+    setPlaybackAudioSession();
+
+    if (!unlockedOnce) {
+      try {
+        const silent = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        unlockedOnce = true;
+      } catch (_) {
+        // Ignore silent-buffer unlock errors
+      }
+    }
+
+    const startIfReady = () => {
+      if (isPlaying && !muted && !loopTimer && audioCtx.state === "running") {
+        scheduleSongCycle();
+      }
+      return audioCtx.state === "running";
+    };
+
+    if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+      return audioCtx.resume().then(startIfReady).catch(() => false);
+    }
+    return Promise.resolve(startIfReady());
   }
 
   // Expressive acoustic-style piano voice
@@ -282,10 +326,10 @@
 
     // Main amplitude envelope with sustain-pedal-like release
     const env = ctx.createGain();
-    const peak = Math.max(0.012, velocity * (isLow ? 0.48 : 0.56));
+    const peak = Math.max(0.02, velocity * (isLow ? 0.62 : 0.74));
     env.gain.setValueAtTime(0.0001, startTime);
     env.gain.linearRampToValueAtTime(peak, startTime + 0.011);
-    env.gain.exponentialRampToValueAtTime(peak * 0.44, startTime + 0.22);
+    env.gain.exponentialRampToValueAtTime(peak * 0.48, startTime + 0.24);
     env.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec + tail);
 
     // Dual slightly detuned fundamental sines (organic piano string chorus)
@@ -300,7 +344,7 @@
     oscB.detune.setValueAtTime(1.4, startTime);
 
     const fundGain = ctx.createGain();
-    fundGain.gain.value = 0.56;
+    fundGain.gain.value = 0.78;
 
     // 2nd harmonic (triangle) — decays faster than fundamental
     const h2 = ctx.createOscillator();
@@ -356,9 +400,9 @@
   }
 
   function scheduleSongCycle() {
-    if (!isPlaying || muted || !ctx) return;
+    if (!isPlaying || muted || !ctx || ctx.state !== "running") return;
 
-    const baseTime = ctx.currentTime + 0.1;
+    const baseTime = ctx.currentTime + 0.08;
     const jitter = () => (Math.random() - 0.5) * 0.012; // ±6ms natural human feel
 
     RIGHT_HAND.forEach(([beat, freq, durBeats, vel]) => {
@@ -374,16 +418,15 @@
     });
 
     const cycleMs = (rubatoTime(SONG_END_BEAT) + 0.9) * 1000;
-    loopTimer = window.setTimeout(scheduleSongCycle, cycleMs);
+    loopTimer = window.setTimeout(() => {
+      loopTimer = null;
+      scheduleSongCycle();
+    }, cycleMs);
   }
 
   function startMusic() {
-    ensureContext();
-    if (!ctx || isPlaying) return;
     isPlaying = true;
-    if (!muted) {
-      scheduleSongCycle();
-    }
+    unlock();
   }
 
   function stopMusic() {
@@ -398,7 +441,7 @@
     ensureContext();
     muted = !muted;
     if (masterGain && ctx) {
-      masterGain.gain.setTargetAtTime(muted ? 0 : 0.92, ctx.currentTime, 0.03);
+      masterGain.gain.setTargetAtTime(muted ? 0 : 1.0, ctx.currentTime, 0.03);
     }
 
     if (muted) {
@@ -407,8 +450,11 @@
         loopTimer = null;
       }
     } else if (isPlaying) {
-      if (loopTimer) clearTimeout(loopTimer);
-      scheduleSongCycle();
+      if (loopTimer) {
+        clearTimeout(loopTimer);
+        loopTimer = null;
+      }
+      unlock();
     }
     return muted;
   }
@@ -517,10 +563,12 @@
   }
 
   window.BirthdayAudio = {
+    unlock: unlock,
     start: startMusic,
     stop: stopMusic,
     toggleMute: toggleMute,
     isMuted: () => muted,
+    isRunning: () => Boolean(ctx && ctx.state === "running"),
     playPop: playPop,
     playJump: playJump,
     playBlow: playBlow,

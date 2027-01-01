@@ -125,6 +125,7 @@
     gateOpened = true;
 
     if (Audio) {
+      Audio.unlock();
       Audio.start();
       Audio.playFanfare();
     }
@@ -147,6 +148,16 @@
 
   startBtn.addEventListener("click", openSurprise);
   giftTrigger.addEventListener("click", openSurprise);
+
+  // Guarantee audio unlock/resume on subsequent taps on mobile browsers
+  function resumeAudioOnGesture() {
+    if (!gateOpened || !Audio || Audio.isMuted()) return;
+    if (!Audio.isRunning()) {
+      Audio.unlock();
+    }
+  }
+  document.addEventListener("pointerdown", resumeAudioOnGesture, { passive: true });
+  document.addEventListener("touchstart", resumeAudioOnGesture, { passive: true });
 
   audioToggle.addEventListener("click", () => {
     if (!Audio) return;
