@@ -125,9 +125,7 @@
     gateOpened = true;
 
     if (Audio) {
-      Audio.unlock();
       Audio.start();
-      Audio.playFanfare();
     }
 
     startGate.classList.add("is-opening");

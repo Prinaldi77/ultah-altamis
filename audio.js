@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const BGM_SRC = "assets/audio/happy-birthday-piano.wav?v=4";
+  const BGM_SRC = "assets/audio/happy-birthday-piano.wav?v=5";
   let bgm = null;
   let sfxCtx = null;
   let sfxGain = null;
