@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selamat Ulang Tahun ke-5, Altamis · Level 5</title>
+  <meta name="description" content="Kejutan ulang tahun ke-5 untuk Altamis Rahsya Alfarizky dari Om Prinaldi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header id="top-bar" class="top-bar hidden">
+    <a class="brand-mark" href="#hero-section">ALTAMIS · 05</a>
+    <button id="audio-toggle" class="audio-btn" type="button" aria-pressed="true" aria-label="Matikan musik latar">
+      <svg class="audio-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path class="wave-path" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path class="wave-path" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        <line class="mute-slash" x1="22" y1="9" x2="16" y2="15"></line>
+        <line class="mute-slash" x1="16" y1="9" x2="22" y2="15"></line>
+      </svg>
+      <span class="audio-label">Musik: Nyala</span>
+    </button>
+  </header>
+
+  <!-- SCENE 0: OPEN EDITORIAL START GATE -->
+  <section id="start-gate" class="start-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-inner">
+      <p class="gate-date">01.01.2022 · 01.01.2027</p>
+
+      <button id="gift-trigger" class="gift-box-btn" type="button" aria-label="Ketuk kado untuk membuka kejutan ulang tahun">
+        <div class="gift-box" aria-hidden="true">
+          <div class="gift-bow">
+            <span class="bow-loop left"></span>
+            <span class="bow-loop right"></span>
+            <span class="bow-center"></span>
+          </div>
+          <div class="gift-lid">
+            <div class="gift-ribbon-top"></div>
+          </div>
+          <div class="gift-body">
+            <div class="gift-ribbon-vertical"></div>
+            <div class="gift-ribbon-horizontal"></div>
+            <span class="gift-num">5</span>
+          </div>
+        </div>
+      </button>
+
+      <h1 id="gate-title" class="gate-title">Untuk Altamis, yang hari ini berumur <em>lima.</em></h1>
+
+      <button id="start-btn" class="cta-primary" type="button">Buka Kejutan</button>
+
+      <p class="gate-note">Aktifkan suara untuk melodi piano Happy Birthday.</p>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content" class="main-content hidden">
+    <!-- SECTION 1: FULL-BLEED 3D ROBLOX HERO -->
+    <section id="hero-section" class="hero-section">
+      <div class="hero-copy">
+        <h1 class="hero-title">Selamat Ulang Tahun, <span class="serif-accent">Altamis.</span></h1>
+        <p class="hero-meta">Altamis Rahsya Alfarizky · 01 Januari 2022 · Level 5</p>
+        <p class="hero-lead">
+          Satu karakter 3D khusus hari jadimu, lengkap dengan baju kebun teh biru-kuning dan tiga balon ulang tahun.
+        </p>
+
+        <div class="hero-controls" role="group" aria-label="Aksi karakter 3D Altamis">
+          <button class="seg-btn" type="button" data-hero-action="jump" aria-pressed="false">Lompat</button>
+          <button class="seg-btn" type="button" data-hero-action="dance" aria-pressed="false">Joget</button>
+          <button class="seg-btn" type="button" data-hero-action="wave" aria-pressed="false">Lambai</button>
+        </div>
+
+        <p id="hero-action-status" class="hero-status" aria-live="polite">
+          Geser untuk putar 360°, ketuk karakter untuk melompat.
+        </p>
+      </div>
+
+      <div id="roblox-stage" class="roblox-stage">
+        <canvas id="roblox-canvas" aria-label="Karakter 3D Roblox Altamis yang dapat diputar 360 derajat dan diketuk"></canvas>
+      </div>
+    </section>
+
+    <!-- SECTION 2: KINETIC 3D PHOTO DECK -->
+    <section id="kinetic-track" class="kinetic-track" aria-label="Galeri 3D bergerak sembilan kartu Altamis">
+      <div id="kinetic-sticky" class="kinetic-sticky">
+        <canvas id="deck-gl" aria-hidden="true"></canvas>
+
+        <div class="deck-caption">
+          <span id="deck-stage-num" class="deck-num">01 / 04</span>
+          <h2 id="deck-stage-title" class="deck-title">Sembilan momen &amp; poster pilihan.</h2>
+          <p id="deck-stage-sub" class="deck-sub">Scroll perlahan untuk melihat formasi kartu berubah.</p>
+        </div>
+
+        <div class="deck-marquee-wrap" aria-hidden="true">
+          <div id="deck-marquee" class="deck-marquee">
+            LEVEL 5 · ALTAMIS RAHSYA ALFARIZKY · 01 JANUARI 2022 · LEVEL 5 · ALTAMIS RAHSYA ALFARIZKY ·
+          </div>
+        </div>
+
+        <div class="deck-progress" aria-hidden="true">
+          <div id="deck-progress-fill" class="deck-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ASYMMETRIC EDITORIAL ALBUM -->
+    <section id="album-section" class="album-section">
+      <div class="album-header">
+        <h2 class="section-heading">Album Kenangan</h2>
+        <p class="section-lead">Ketuk foto untuk melihat ukuran penuh.</p>
+      </div>
+
+      <div class="album-asymmetric">
+        <figure class="photo-item photo-featured">
+          <button
+            class="photo-trigger"
+            type="button"
+            data-src="assets/images/kebun-teh-lompat.jpg"
+            data-label="Kebun Teh"
+            data-caption="Lompat setinggi langit di kebun teh."
+          >
+            <img src="assets/images/kebun-teh-lompat.jpg" alt="Altamis melompat gembira di kebun teh" loading="lazy" />
+          </button>
+          <figcaption class="photo-cap">
+            <span class="cap-tag">Kebun Teh</span>
+            <span class="cap-text">Lompat setinggi langit di tengah hamparan teh.</span>
+          </figcaption>
+        </figure>
+
+        <div class="album-side-grid">
+          <figure class="photo-item">
+            <button
+              class="photo-trigger"
+              type="button"
+              data-src="assets/images/troli-bareng-anin.jpg"
+              data-label="Kakak Hebat"
+              data-caption="Misi belanja seru bareng adik Anin."
+            >
+              <img src="assets/images/troli-bareng-anin.jpg" alt="Altamis dan adik Anin duduk di troli belanja" loading="lazy" />
+            </button>
+            <figcaption class="photo-cap">
+              <span class="cap-tag">Kakak Hebat</span>
+              <span class="cap-text">Belanja bareng adik Anin.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-item">
+            <button
+              class="photo-trigger"
+              type="button"
+              data-src="assets/images/kue-roblox-5.jpg"
+              data-label="Level 5"
+              data-caption="Kue ulang tahun Roblox angka lima."
+            >
+              <img src="assets/images/kue-roblox-5.jpg" alt="Altamis memegang kue ulang tahun Roblox angka 5" loading="lazy" />
+            </button>
+            <figcaption class="photo-cap">
+              <span class="cap-tag">Level 5</span>
+              <span class="cap-text">Kue Roblox angka lima.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-item photo-wide">
+            <button
+              class="photo-trigger"
+              type="button"
+              data-src="assets/images/kebun-teh-pose.jpg"
+              data-label="Jagoan Kecil"
+              data-caption="Pose tenang di depan pagar kayu kebun teh sebelum melompat."
+            >
+              <img src="assets/images/kebun-teh-pose.jpg" alt="Altamis berpose di depan pagar kayu kebun teh" loading="lazy" />
+            </button>
+            <figcaption class="photo-cap">
+              <span class="cap-tag">Jagoan Kecil</span>
+              <span class="cap-text">Pose tenang di pagar kebun teh sebelum melompat.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FULL-WIDTH DARK INK PLAYGROUND BAND -->
+    <section id="play-section" class="play-band" aria-label="Arena permainan ulang tahun">
+      <div class="play-inner">
+        <div class="play-header">
+          <h2 class="play-heading">Dua misi singkat untuk Altamis.</h2>
+          <p class="play-sub">Selesaikan kedua tantangan di bawah sebelum membaca surat dari Om Prinaldi.</p>
+        </div>
+
+        <div class="play-grid">
+          <!-- MISI 01: BALON -->
+          <div id="balloon-section" class="play-panel">
+            <div class="panel-top">
+              <div>
+                <p class="panel-kicker">Misi 01</p>
+                <h3 class="panel-title">Pecahkan 5 Balon</h3>
+              </div>
+              <span id="balloon-count" class="panel-counter">0 / 5</span>
+            </div>
+
+            <div id="balloon-stars" class="star-row" aria-label="Progres balon">
+              <span class="star-slot" data-index="0">★</span>
+              <span class="star-slot" data-index="1">★</span>
+              <span class="star-slot" data-index="2">★</span>
+              <span class="star-slot" data-index="3">★</span>
+              <span class="star-slot" data-index="4">★</span>
+            </div>
+
+            <div id="balloon-arena" class="balloon-arena" aria-label="Area permainan pecahkan balon">
+              <div id="balloon-hint" class="arena-hint">Ketuk balon yang naik</div>
+              <div id="balloon-victory" class="victory-overlay hidden">
+                <p class="victory-kicker">Misi 01 Selesai</p>
+                <p class="victory-title">Hebat, Altamis.</p>
+                <button id="replay-balloon-btn" class="cta-dark-sm" type="button">Main Lagi</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MISI 02: LILIN -->
+          <div id="cake-section" class="play-panel">
+            <div class="panel-top">
+              <div>
+                <p class="panel-kicker">Misi 02</p>
+                <h3 class="panel-title">Tiup 5 Lilin</h3>
+              </div>
+              <span id="candle-count" class="panel-counter">0 / 5</span>
+            </div>
+
+            <p class="panel-note">Ketuk api lilin satu per satu, atau tekan tombol di bawah.</p>
+
+            <div class="cake-stage">
+              <div id="wish-banner" class="wish-banner hidden">Make a wish, Altamis.</div>
+
+              <div class="cake-wrapper" aria-label="Kue ulang tahun biru-putih dengan 5 lilin">
+                <div class="candles-row" id="candles-row">
+                  <button class="candle" type="button" data-candle="0" aria-label="Tiup lilin 1">
+                    <span class="smoke" aria-hidden="true"></span>
+                    <span class="flame" aria-hidden="true"></span>
+                    <span class="wick" aria-hidden="true"></span>
+                    <span class="candle-stick stick-red" aria-hidden="true"></span>
+                  </button>
+                  <button class="candle" type="button" data-candle="1" aria-label="Tiup lilin 2">
+                    <span class="smoke" aria-hidden="true"></span>
+                    <span class="flame" aria-hidden="true"></span>
+                    <span class="wick" aria-hidden="true"></span>
+                    <span class="candle-stick stick-yellow" aria-hidden="true"></span>
+                  </button>
+                  <button class="candle" type="button" data-candle="2" aria-label="Tiup lilin 3">
+                    <span class="smoke" aria-hidden="true"></span>
+                    <span class="flame" aria-hidden="true"></span>
+                    <span class="wick" aria-hidden="true"></span>
+                    <span class="candle-stick stick-blue" aria-hidden="true"></span>
+                  </button>
+                  <button class="candle" type="button" data-candle="3" aria-label="Tiup lilin 4">
+                    <span class="smoke" aria-hidden="true"></span>
+                    <span class="flame" aria-hidden="true"></span>
+                    <span class="wick" aria-hidden="true"></span>
+                    <span class="candle-stick stick-red" aria-hidden="true"></span>
+                  </button>
+                  <button class="candle" type="button" data-candle="4" aria-label="Tiup lilin 5">
+                    <span class="smoke" aria-hidden="true"></span>
+                    <span class="flame" aria-hidden="true"></span>
+                    <span class="wick" aria-hidden="true"></span>
+                    <span class="candle-stick stick-yellow" aria-hidden="true"></span>
+                  </button>
+                </div>
+
+                <div class="cake-body">
+                  <div class="cake-top-icing">
+                    <div class="drip d1"></div>
+                    <div class="drip d2"></div>
+                    <div class="drip d3"></div>
+                    <div class="drip d4"></div>
+                    <div class="drip d5"></div>
+                    <div class="drip d6"></div>
+                    <div class="drip d7"></div>
+                  </div>
+                  <div class="cake-badge-5">5</div>
+                  <div class="cake-stripe"></div>
+                  <div class="cake-label">ALTAMIS · LEVEL 5</div>
+                </div>
+                <div class="cake-plate"></div>
+              </div>
+            </div>
+
+            <div class="cake-actions">
+              <button id="blow-all-btn" class="cta-accent" type="button">Tiup Semua Lilin</button>
+              <button id="relight-btn" class="cta-ghost-light hidden" type="button">Nyalakan Lagi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: OPEN EDITORIAL LETTER -->
+    <section id="letter-section" class="letter-section">
+      <div class="letter-grid">
+        <div class="letter-aside">
+          <p class="letter-quote">Lima tahun penuh <em>tawa.</em></p>
+          <p class="letter-date">01 Januari 2027</p>
+        </div>
+
+        <article class="letter-body">
+          <p class="letter-greeting">Hai Altamis Rahsya Alfarizky,</p>
+          <p>
+            Selamat ulang tahun yang ke-5, jagoan. Sekarang Altamis resmi masuk Level 5:
+            makin besar, makin seru, dan makin hebat setiap harinya.
+          </p>
+          <p>
+            Semoga di umur baru ini Altamis selalu sehat, ceria, penuh rasa ingin tahu,
+            dan tumbuh menjadi anak yang pintar, berani, serta sholeh yang selalu membanggakan
+            ayah, ibu, dan keluarga.
+          </p>
+          <p>
+            Tetap jadi kakak yang baik dan sayang sama <strong>adik Anin</strong>.
+            Terus bermain, belajar hal-hal baru, dan jangan berhenti tersenyum lebar.
+          </p>
+
+          <div class="letter-sign">
+            <span class="sign-label">Salam sayang dan doa terbaik,</span>
+            <span class="sign-name">Dari: Om Prinaldi</span>
+          </div>
+        </article>
+      </div>
+
+      <footer class="site-footer">
+        <p class="footer-note">Untuk ulang tahun ke-5 Altamis Rahsya Alfarizky.</p>
+        <div class="footer-actions">
+          <button id="confetti-btn" class="cta-secondary" type="button">Ledakkan Confetti</button>
+          <button id="reset-btn" class="cta-primary-sm" type="button">Kembali ke Atas</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- PHOTO LIGHTBOX MODAL -->
+  <div id="photo-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-caption">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Tutup tampilan foto">Tutup</button>
+      <div class="modal-img-wrap">
+        <img id="modal-img" alt="" />
+      </div>
+      <div class="modal-footer">
+        <span id="modal-label" class="modal-label"></span>
+        <p id="modal-caption" class="modal-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="kinetic-deck.js"></script>
+  <script type="module" src="hero3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
