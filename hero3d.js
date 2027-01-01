@@ -4,7 +4,6 @@
    ========================================================= */
 
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 const canvas = document.getElementById("roblox-canvas");
@@ -170,25 +169,18 @@ function initHero3D() {
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
+  // Explicit pan-y so vertical mobile touch scrolling never gets trapped
+  canvas.style.touchAction = "pan-y";
+
   const rimLight = new THREE.DirectionalLight(0xf5e8c7, 0.75);
   rimLight.position.set(-4, 4, -4);
   scene.add(rimLight);
 
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 1.72, 0);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  controls.minPolarAngle = Math.PI / 3.2;
-  controls.maxPolarAngle = Math.PI / 2.04;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 0.8;
-  controls.update();
+  // Horizontal-only rotation group (keeps vertical mobile scroll native)
+  const stagePivot = new THREE.Group();
+  scene.add(stagePivot);
 
-  controls.addEventListener("start", () => {
-    controls.autoRotate = false;
-  });
+  camera.lookAt(0, 1.72, 0);
 
   // Materials tuned to the editorial palette
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.52 });
@@ -216,7 +208,7 @@ function initHero3D() {
 
   // Subtle architectural toy plinth (blends with #F5F2ED paper)
   const baseGroup = new THREE.Group();
-  scene.add(baseGroup);
+  stagePivot.add(baseGroup);
 
   const plate = new THREE.Mesh(
     new RoundedBoxGeometry(3.1, 0.28, 3.1, 3, 0.06),
@@ -239,7 +231,7 @@ function initHero3D() {
 
   // Minimal orbiting golden block-stars
   const starsGroup = new THREE.Group();
-  scene.add(starsGroup);
+  stagePivot.add(starsGroup);
   const starGeo = new THREE.OctahedronGeometry(0.13, 0);
   const orbitStars = [];
   for (let i = 0; i < 3; i++) {
@@ -254,7 +246,7 @@ function initHero3D() {
   // ---------- 3D Roblox Altamis Character ----------
   const hero = new THREE.Group();
   hero.position.y = 0.03;
-  scene.add(hero);
+  stagePivot.add(hero);
 
   function createLeg(xOffset) {
     const pivot = new THREE.Group();
@@ -427,17 +419,57 @@ function initHero3D() {
     }
   }
 
+  // Axis-locked horizontal pointer drag so mobile vertical scroll stays smooth
+  let pointerActive = false;
+  let pointerId = null;
+  let dragAxis = null;
   let downX = 0;
   let downY = 0;
+  let lastX = 0;
+  let targetRotY = -0.2;
+  let currentRotY = -0.2;
+  let autoSpinPausedUntil = 0;
+
   canvas.addEventListener("pointerdown", (e) => {
+    pointerActive = true;
+    pointerId = e.pointerId;
+    dragAxis = null;
     downX = e.clientX;
     downY = e.clientY;
+    lastX = e.clientX;
   });
-  canvas.addEventListener("pointerup", (e) => {
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 8) {
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointerActive || e.pointerId !== pointerId) return;
+    const dx = e.clientX - downX;
+    const dy = e.clientY - downY;
+
+    if (!dragAxis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      dragAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+
+    if (dragAxis === "x") {
+      const stepX = e.clientX - lastX;
+      targetRotY += stepX * 0.011;
+      autoSpinPausedUntil = performance.now() + 2400;
+    }
+    lastX = e.clientX;
+  });
+
+  function endPointer(e) {
+    if (!pointerActive || e.pointerId !== pointerId) return;
+    const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (dist < 8) {
       triggerAction("jump");
     }
-  });
+    pointerActive = false;
+    pointerId = null;
+    dragAxis = null;
+  }
+
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", endPointer);
 
   function resize() {
     const w = Math.max(stageEl.clientWidth, 260);
@@ -459,7 +491,11 @@ function initHero3D() {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
 
-    controls.update();
+    if (!pointerActive && performance.now() > autoSpinPausedUntil) {
+      targetRotY += dt * 0.22;
+    }
+    currentRotY += (targetRotY - currentRotY) * Math.min(1, dt * 8);
+    stagePivot.rotation.y = currentRotY;
 
     orbitStars.forEach((s) => {
       const a = s.userData.angle + t * 0.5;

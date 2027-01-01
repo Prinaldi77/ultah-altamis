@@ -26,7 +26,7 @@
     {
       at: 0.0,
       num: "01 / 04",
-      title: "Sembilan momen & poster pilihan.",
+      title: "Sembilan foto pilihan.",
       sub: "Scroll perlahan untuk melihat formasi kartu berubah.",
     },
     {
@@ -78,121 +78,17 @@
   const card = (x, y, z, q, s, o) => ({ x, y, z, q, s, k: 0, a: 1, d: 0, ...o });
   const gone = (x, y) => card(x, y, -3, Q0, 0.3, { a: 0 });
 
-  // ---------- 4 Editorial Posters (strict Cobalt / Yellow / Ink / Red palette) ----------
-  function drawPosterLevel5(g, W, H) {
-    g.fillStyle = "#1d4ed8";
-    g.fillRect(0, 0, W, H);
-
-    g.fillStyle = "#f5f2ed";
-    g.textAlign = "left";
-    g.font = "700 42px 'Inter Tight', sans-serif";
-    g.fillText("ALTAMIS · EDISI 05", 52, 86);
-
-    g.fillStyle = "#f5b800";
-    g.textAlign = "center";
-    g.font = "800 580px 'Inter Tight', sans-serif";
-    g.fillText("5", W / 2, 720);
-
-    g.fillStyle = "#f5f2ed";
-    g.textAlign = "left";
-    g.font = "700 58px 'Inter Tight', sans-serif";
-    g.fillText("Level 5", 52, 930);
-    g.textAlign = "right";
-    g.font = "400 italic 54px 'Instrument Serif', Georgia, serif";
-    g.fillText("unlocked.", W - 52, 930);
-  }
-
-  function drawPosterDate(g, W, H) {
-    g.fillStyle = "#f5b800";
-    g.fillRect(0, 0, W, H);
-
-    g.fillStyle = "#18181b";
-    g.textAlign = "left";
-    g.font = "800 180px 'Inter Tight', sans-serif";
-    g.fillText("01", 48, 220);
-    g.fillText("JAN", 48, 390);
-
-    g.fillStyle = "#1d4ed8";
-    g.fillRect(48, 460, W - 96, 18);
-
-    g.fillStyle = "#18181b";
-    g.font = "800 220px 'Inter Tight', sans-serif";
-    g.fillText("2022", 48, 690);
-
-    g.fillStyle = "#e53935";
-    g.beginPath();
-    g.arc(W - 140, 845, 76, 0, TAU);
-    g.fill();
-
-    g.fillStyle = "#18181b";
-    g.font = "600 34px 'Inter Tight', sans-serif";
-    g.fillText("HARI KELAHIRAN", 48, 860);
-  }
-
-  function drawPosterAltamis(g, W, H) {
-    g.fillStyle = "#18181b";
-    g.fillRect(0, 0, W, H);
-
-    // Minimal blocky stepped silhouette inspired by tea hills + Roblox blocks
-    g.fillStyle = "#1d4ed8";
-    g.fillRect(0, 560, W, 464);
-    g.fillStyle = "#f5b800";
-    g.fillRect(510, 120, 160, 160);
-
-    g.fillStyle = "#f5f2ed";
-    for (let i = 0; i < 6; i++) {
-      g.fillRect(i * 128, 560 + (i % 2) * 32, 128, 12);
-    }
-
-    g.fillStyle = "#f5f2ed";
-    g.textAlign = "left";
-    g.font = "400 italic 138px 'Instrument Serif', Georgia, serif";
-    g.fillText("Altamis", 48, 380);
-    g.font = "700 44px 'Inter Tight', sans-serif";
-    g.fillText("Rahsya Alfarizky", 52, 465);
-
-    g.fillStyle = "#f5f2ed";
-    g.font = "600 34px 'Inter Tight', sans-serif";
-    g.fillText("Dari Om Prinaldi · 2027", 52, 935);
-  }
-
-  function drawPosterBirthday(g, W, H) {
-    g.fillStyle = "#e53935";
-    g.fillRect(0, 0, W, H);
-
-    g.fillStyle = "#f5f2ed";
-    g.textAlign = "center";
-    g.font = "800 132px 'Inter Tight', sans-serif";
-    g.fillText("HAPPY", W / 2, 230);
-    g.font = "400 italic 158px 'Instrument Serif', Georgia, serif";
-    g.fillText("Birthday", W / 2, 390);
-
-    // Minimalist geometric candle + cake block
-    g.fillStyle = "#f5f2ed";
-    g.fillRect(194, 620, 380, 180);
-    g.fillStyle = "#1d4ed8";
-    g.fillRect(194, 675, 380, 125);
-    g.fillStyle = "#f5b800";
-    g.fillRect(366, 490, 36, 130);
-    g.beginPath();
-    g.ellipse(384, 460, 22, 34, 0, 0, TAU);
-    g.fill();
-
-    g.fillStyle = "#f5f2ed";
-    g.font = "700 38px 'Inter Tight', sans-serif";
-    g.fillText("MAKE A WISH · 01.01", W / 2, 920);
-  }
-
+  // 9 deck slots: alternating 5 real Altamis photos & 4 curated Unsplash photos
   const ITEMS = [
-    { src: "assets/images/kebun-teh-lompat.jpg" },
-    { draw: drawPosterLevel5 },
-    { src: "assets/images/troli-bareng-anin.jpg" },
-    { draw: drawPosterDate },
-    { src: "assets/images/kue-roblox-5.jpg" },
-    { draw: drawPosterAltamis },
-    { src: "assets/images/kebun-teh-pose.jpg" },
-    { draw: drawPosterBirthday },
-    { src: "assets/images/kebun-teh-pose-2.jpg" },
+    { src: "assets/images/kebun-teh-lompat.jpg", fallback: "#1d4ed8" },
+    { src: "assets/images/unsplash-balloons.jpg", fallback: "#3b82f6" },
+    { src: "assets/images/troli-bareng-anin.jpg", fallback: "#f5b800" },
+    { src: "assets/images/unsplash-blocks.jpg", fallback: "#e53935" },
+    { src: "assets/images/kue-roblox-5.jpg", fallback: "#1d4ed8" },
+    { src: "assets/images/unsplash-cake.jpg", fallback: "#18181b" },
+    { src: "assets/images/kebun-teh-pose.jpg", fallback: "#f5b800" },
+    { src: "assets/images/unsplash-gift.jpg", fallback: "#1e3a8a" },
+    { src: "assets/images/kebun-teh-pose-2.jpg", fallback: "#18181b" },
   ];
 
   // ---------- Formations ----------
@@ -529,30 +425,27 @@
       const g = c.getContext("2d");
       const item = ITEMS[i];
 
-      if (item.draw) {
-        item.draw(g, PWD, PH);
-      } else {
-        const img = new Image();
-        img.src = item.src;
-        await img.decode().catch(() => {});
-        if (img.naturalWidth > 0) {
-          const ir = img.naturalWidth / img.naturalHeight;
-          const tr = PWD / PH;
-          let sx = 0;
-          let sy = 0;
-          let sw = img.naturalWidth;
-          let sh = img.naturalHeight;
-          if (ir > tr) {
-            sw = img.naturalHeight * tr;
-            sx = (img.naturalWidth - sw) / 2;
-          } else {
-            sh = img.naturalWidth / tr;
-            sy = (img.naturalHeight - sh) * 0.35;
-          }
-          g.drawImage(img, sx, sy, sw, sh, 0, 0, PWD, PH);
+      const img = new Image();
+      img.src = item.src;
+      await img.decode().catch(() => {});
+      if (img.naturalWidth > 0) {
+        const ir = img.naturalWidth / img.naturalHeight;
+        const tr = PWD / PH;
+        let sx = 0;
+        let sy = 0;
+        let sw = img.naturalWidth;
+        let sh = img.naturalHeight;
+        if (ir > tr) {
+          sw = img.naturalHeight * tr;
+          sx = (img.naturalWidth - sw) / 2;
         } else {
-          drawPosterLevel5(g, PWD, PH);
+          sh = img.naturalWidth / tr;
+          sy = (img.naturalHeight - sh) * 0.35;
         }
+        g.drawImage(img, sx, sy, sw, sh, 0, 0, PWD, PH);
+      } else {
+        g.fillStyle = item.fallback || "#1d4ed8";
+        g.fillRect(0, 0, PWD, PH);
       }
 
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, PWD, PH, 1, gl.RGBA, gl.UNSIGNED_BYTE, c);
